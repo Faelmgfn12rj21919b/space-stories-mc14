@@ -1,4 +1,5 @@
 using System;
+using Content.Shared.Chemistry.Components;
 using Robust.Shared.Serialization;
 using System.Numerics;
 using Robust.Shared.GameStates;
@@ -49,4 +50,21 @@ public enum VehicleKitezhFuel : byte
     BGel,
     HighCombustion,
     Napalm
+}
+
+public static class VehicleKitezhFuelHelper
+{
+    public static VehicleKitezhFuel GetFuel(Solution solution)
+    {
+        if (solution.Volume <= 0 || solution.Contents.Count == 0)
+            return VehicleKitezhFuel.Empty;
+
+        return solution.Contents[0].Reagent.Prototype.ToString() switch
+        {
+            "RMCBGel" => VehicleKitezhFuel.BGel,
+            "RMCNapalmHighCombustion" => VehicleKitezhFuel.HighCombustion,
+            "RMCNapalmUT" => VehicleKitezhFuel.Napalm,
+            _ => VehicleKitezhFuel.Empty
+        };
+    }
 }

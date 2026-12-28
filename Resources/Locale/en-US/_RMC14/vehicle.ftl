@@ -158,3 +158,5 @@ rmc-vehicle-xeno-fortified-push-others = {CAPITALIZE(THE($vehicle))} rams fortif
 rmc-vehicle-xeno-fortified-push-self = You can't stop {THE($vehicle)} from pushing you when it rams you!
 rmc-vehicle-mob-ram-others = {CAPITALIZE(THE($vehicle))} rams {THE($mob)}!
 rmc-vehicle-mob-ram-self = {CAPITALIZE(THE($vehicle))} rams you! Get out of the way!
+
+rmc-vehicle-kitezh-tank-sealed = This fuel canister is sealed. Its contents cannot be transferred.

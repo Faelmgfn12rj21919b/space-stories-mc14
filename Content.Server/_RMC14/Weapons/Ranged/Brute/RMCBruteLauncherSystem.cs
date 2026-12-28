@@ -22,6 +22,7 @@ using Content.Shared.DoAfter;
 using Content.Shared.Doors.Components;
 using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
+using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
@@ -125,6 +126,8 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
         }
 
         public int StructureDamage;
+        public HashSet<Vector2i>? LivingZone;
+        public readonly HashSet<EntityUid> LivingHit = new();
     }
 
     private readonly struct BruteWaveTile
@@ -542,11 +545,30 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
         var seen = new HashSet<Vector2i> { Vector2i.Zero };
         var wave = new BruteWaveState(projectile.Comp.StructureDamage);
 
+        // Build the complete footprint first so a tile shared by several rows has
+        // consistent interior/edge classification regardless of the order it detonates.
+        var rows = new List<BruteWaveTile>[projectile.Comp.MaxDistance + 1];
+        if (projectile.Comp.LivingDamage > 0 || projectile.Comp.LivingEdgeDamage > 0)
+            wave.LivingZone = new HashSet<Vector2i>();
+
+        for (var i = 0; i < rows.Length; i++)
+        {
+            rows[i] = GetWaveRow(projectile.Comp, direction, i);
+            if (wave.LivingZone is not { } zone)
+                continue;
+
+            foreach (var tile in rows[i])
+            {
+                if (tile.Offset != Vector2i.Zero)
+                    zone.Add(tile.Offset);
+            }
+        }
+
         // Spawn each row separately to keep the cascading 0.1 second breach wave.
-        for (var i = 0; i <= projectile.Comp.MaxDistance; i++)
+        for (var i = 0; i < rows.Length; i++)
         {
             var row = i;
-            var tiles = GetWaveRow(projectile.Comp, direction, row);
+            var tiles = rows[i];
             Timer.Spawn(TimeSpan.FromSeconds(projectile.Comp.RowDelay * row), () => DetonateRow(projectile.Comp, centered, tiles, seen, wave));
         }
 
@@ -622,7 +644,51 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
         if (_random.Prob(component.SmokeChance))
             SpawnAtPosition(component.SmokePrototype, spawnCoordinates);
 
+        DamageLivingTargets(component, coordinates, offset, wave);
         ThrowEntities(component, origin, coordinates, offset);
+    }
+
+    private void DamageLivingTargets(
+        RMCBruteProjectileComponent component,
+        MapCoordinates coordinates,
+        Vector2i offset,
+        BruteWaveState wave)
+    {
+        if (wave.LivingZone is not { } zone)
+            return;
+
+        // A tile is on the perimeter if any cardinal neighbour is outside the wave.
+        var edge = !zone.Contains(offset + new Vector2i(1, 0)) ||
+                   !zone.Contains(offset + new Vector2i(-1, 0)) ||
+                   !zone.Contains(offset + new Vector2i(0, 1)) ||
+                   !zone.Contains(offset + new Vector2i(0, -1));
+        var amount = edge ? component.LivingEdgeDamage : component.LivingDamage;
+        if (amount <= 0)
+            return;
+
+        // Search far enough to include the corners of the tile; then check actual tile membership.
+        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(coordinates, 0.72f))
+        {
+            if (TerminatingOrDeleted(mob.Owner) || mob.Comp.CurrentState == MobState.Dead)
+                continue;
+
+            var position = _transform.GetMapCoordinates(mob.Owner);
+            if (position.MapId != coordinates.MapId ||
+                MathF.Floor(position.Position.X) != MathF.Floor(coordinates.Position.X) ||
+                MathF.Floor(position.Position.Y) != MathF.Floor(coordinates.Position.Y) ||
+                !wave.LivingHit.Add(mob.Owner))
+                continue;
+
+            // Unlike structural damage, this amount uses normal living damage resistances.
+            var damage = new DamageSpecifier
+            {
+                DamageDict =
+                {
+                    ["Blunt"] = amount,
+                },
+            };
+            _damageable.TryChangeDamage(mob.Owner, damage);
+        }
     }
 
     private bool IsWaveStructure(EntityUid target)

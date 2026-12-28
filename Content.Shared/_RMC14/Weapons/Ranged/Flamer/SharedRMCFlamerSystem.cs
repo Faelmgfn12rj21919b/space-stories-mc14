@@ -71,6 +71,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         SubscribeLocalEvent<RMCFlamerAmmoProviderComponent, EntRemovedFromContainerMessage>(OnRemovedFromContainer);
         SubscribeLocalEvent<RMCFlamerAmmoProviderComponent, AttemptShootEvent>(OnAttemptShoot);
 
+        SubscribeLocalEvent<VehicleKitezhTankComponent, SolutionTransferAttemptEvent>(OnKitezhTankTransferAttempt);
         SubscribeLocalEvent<RMCFlamerTankComponent, BeforeRangedInteractEvent>(OnFlamerTankBeforeRangedInteract);
         SubscribeLocalEvent<RMCFlamerTankComponent, GetVerbsEvent<ExamineVerb>>(OnFlamerTankVerbExamine);
 
@@ -97,6 +98,13 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         SubscribeLocalEvent<RMCFlamerNozzleComponent, UniqueActionEvent>(OnNozzleUniqueAction);
 
         SubscribeLocalEvent<RMCFlamerChainComponent, ComponentShutdown>(OnFlamerChainShutdown);
+    }
+
+    // Factory-sealed canisters cannot participate in external reagent transfers in either direction.
+    // Firing consumes fuel directly from the solution and does not raise this event.
+    private void OnKitezhTankTransferAttempt(Entity<VehicleKitezhTankComponent> ent, ref SolutionTransferAttemptEvent args)
+    {
+        args.Cancel(Loc.GetString("rmc-vehicle-kitezh-tank-sealed"));
     }
 
     private void OnMapInit(Entity<RMCFlamerAmmoProviderComponent> ent, ref MapInitEvent args)

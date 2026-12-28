@@ -17,6 +17,7 @@ using Robust.Shared.Maths;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 
 namespace Content.Client._RMC14.Vehicle.Ui;
 
@@ -219,7 +220,27 @@ public sealed partial class VehicleAmmoLoaderMenu : FancyWindow
             MouseFilter = Control.MouseFilterMode.Ignore
         };
 
-        if (ammoSlot.Rounds > 0)
+        if (ammoSlot.KitezhFuel is { } fuel)
+        {
+            var state = fuel switch
+            {
+                VehicleKitezhFuel.BGel => "frontal_flamer_1B",
+                VehicleKitezhFuel.HighCombustion => "frontal_flamer_1HF",
+                VehicleKitezhFuel.Napalm => "frontal_flamer_1N",
+                _ => "frontal_flamer_0"
+            };
+
+            var sprite = _entManager.System<SpriteSystem>();
+            iconHolder.AddChild(new TextureRect
+            {
+                Texture = sprite.Frame0(new SpriteSpecifier.Rsi(new ResPath("/Textures/_RMC14/Structures/Vehicles/ammo/vehicles.rsi"), state)),
+                Stretch = TextureRect.StretchMode.KeepAspectCentered,
+                MinSize = new Vector2(34, 28),
+                MaxSize = new Vector2(34, 28),
+                MouseFilter = Control.MouseFilterMode.Ignore
+            });
+        }
+        else if (ammoSlot.Rounds > 0)
         {
             var icon = new BulletBoxPrototypeView(GetBulletBoxVisual(ratio))
             {

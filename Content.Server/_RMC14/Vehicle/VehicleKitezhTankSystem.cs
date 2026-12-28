@@ -29,18 +29,9 @@ public sealed partial class VehicleKitezhTankSystem : EntitySystem
 
     private void UpdateFuelVisual(EntityUid uid)
     {
-        var fuel = VehicleKitezhFuel.Empty;
-        if (_solutions.TryGetSolution(uid, "rmc_flamer_tank", out _, out var solution) &&
-            solution.Contents.Count > 0)
-        {
-            fuel = solution.Contents[0].Reagent.Prototype.ToString() switch
-            {
-                "RMCBGel" => VehicleKitezhFuel.BGel,
-                "RMCNapalmHighCombustion" => VehicleKitezhFuel.HighCombustion,
-                "RMCNapalmUT" => VehicleKitezhFuel.Napalm,
-                _ => VehicleKitezhFuel.Empty
-            };
-        }
+        var fuel = _solutions.TryGetSolution(uid, "rmc_flamer_tank", out _, out var solution)
+            ? VehicleKitezhFuelHelper.GetFuel(solution)
+            : VehicleKitezhFuel.Empty;
         _appearance.SetData(uid, VehicleKitezhFuelVisuals.Fuel, fuel);
     }
 }

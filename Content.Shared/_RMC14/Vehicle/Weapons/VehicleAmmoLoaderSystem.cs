@@ -56,6 +56,7 @@ public sealed partial class VehicleAmmoLoaderSystem : EntitySystem
         SubscribeLocalEvent<BulletBoxComponent, HandSelectedEvent>(OnBulletBoxHandSelected);
         SubscribeLocalEvent<BulletBoxComponent, HandDeselectedEvent>(OnBulletBoxHandDeselected);
         SubscribeLocalEvent<VehicleHardpointAmmoComponent, VehicleAmmoChangedEvent>(OnVehicleAmmoChanged);
+        SubscribeLocalEvent<RMCFlamerTankComponent, SolutionContainerChangedEvent>(OnFlamerTankSolutionChanged);
         SubscribeLocalEvent<HardpointSlotsComponent, HardpointSlotsChangedEvent>(OnHardpointSlotsChanged);
     }
 
@@ -243,6 +244,16 @@ public sealed partial class VehicleAmmoLoaderSystem : EntitySystem
     private void OnVehicleAmmoChanged(Entity<VehicleHardpointAmmoComponent> ent, ref VehicleAmmoChangedEvent args)
     {
         if (_net.IsClient || !_topology.TryGetVehicle(ent.Owner, out var vehicle))
+            return;
+
+        UpdateOpenLoaderUisForVehicle(vehicle);
+    }
+
+    private void OnFlamerTankSolutionChanged(Entity<RMCFlamerTankComponent> ent, ref SolutionContainerChangedEvent args)
+    {
+        if (_net.IsClient || !HasComp<VehicleKitezhTankComponent>(ent) ||
+            args.SolutionId != ent.Comp.SolutionId ||
+            !_topology.TryGetVehicle(ent.Owner, out var vehicle))
             return;
 
         UpdateOpenLoaderUisForVehicle(vehicle);
@@ -821,6 +832,7 @@ public sealed partial class VehicleAmmoLoaderSystem : EntitySystem
                 var insertedTank = _itemSlots.GetItemOrNull(provider.FlamerUid, GetFlamerSlotId(provider, i));
                 var current = 0;
                 var max = 0;
+                VehicleKitezhFuel? kitezhFuel = null;
 
                 if (insertedTank is { } tankUid &&
                     TryComp(tankUid, out RMCFlamerTankComponent? tankComp) &&
@@ -828,6 +840,8 @@ public sealed partial class VehicleAmmoLoaderSystem : EntitySystem
                 {
                     current = (int)(float)tankSol.Volume;
                     max = (int)(float)tankSol.MaxVolume;
+                    if (HasComp<VehicleKitezhTankComponent>(tankUid))
+                        kitezhFuel = VehicleKitezhFuelHelper.GetFuel(tankSol);
                     if (max > overallMax)
                         overallMax = max;
                 }
@@ -846,7 +860,8 @@ public sealed partial class VehicleAmmoLoaderSystem : EntitySystem
                     max,
                     canLoad,
                     canUnload,
-                    i == 0));
+                    i == 0,
+                    kitezhFuel));
             }
 
             var flamerInstalledEntity = GetNetEntity(provider.FlamerUid);
@@ -1079,6 +1094,9 @@ public sealed partial class VehicleAmmoLoaderSystem : EntitySystem
         VehicleMountedFlamerProvider provider,
         int ammoSlot)
     {
+        if (ammoSlot < 0 || ammoSlot > provider.ExtraSlots)
+            return;
+
         var slotId = GetFlamerSlotId(provider, ammoSlot);
         if (!_itemSlots.TryEject(provider.FlamerUid, slotId, null, out var ejectedItem))
             return;

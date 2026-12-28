@@ -22,6 +22,14 @@ public sealed partial class RMCBruteProjectileComponent : Component
     [DataField]
     public int EdgeUpperDamage = 700;
 
+    // Optional damage to living targets, independent of the structural breaching damage.
+    // Infantry BRUTE keeps these at zero.
+    [DataField]
+    public int LivingDamage;
+
+    [DataField]
+    public int LivingEdgeDamage;
+
     // Convert BRUTE breakage to local damage for RMC wall-like health scales.
     [DataField]
     public int WallDamageMultiplier = 15;

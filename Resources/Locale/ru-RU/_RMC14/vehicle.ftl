@@ -158,3 +158,5 @@ rmc-vehicle-xeno-fortified-push-others = { CAPITALIZE($vehicle) } таранит
 rmc-vehicle-xeno-fortified-push-self = Вы не можете помешать { $vehicle } оттолкнуть вас, когда он таранит вас!
 rmc-vehicle-mob-ram-others = { CAPITALIZE($vehicle) } таранит { $mob }!
 rmc-vehicle-mob-ram-self = { CAPITALIZE($vehicle) } таранит вас! Прочь с дороги!
+
+rmc-vehicle-kitezh-tank-sealed = Канистра герметична. Перелить её содержимое или заправить её нельзя.

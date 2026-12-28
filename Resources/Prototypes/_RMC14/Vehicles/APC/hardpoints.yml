@@ -387,7 +387,7 @@
       collection: RMCFlamerShoot
     cameraRecoilScalar: 0
   - type: VehicleFlamerTankSlots
-    maxTanks: 4
+    maxTanks: 1
     whitelist:
       components: [VehicleKitezhTank]
   - type: RMCFlamerAmmoProvider
@@ -408,8 +408,8 @@
   description: A single breaching rocket for the Buyan launcher.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Explosives/m5510_brute.rsi
-    state: brute_rocket
+    sprite: _RMC14/Structures/Vehicles/ammo/vehicles.rsi
+    state: 5510_A1
   - type: Item
     size: Normal
   - type: BulletBox
@@ -446,15 +446,7 @@
     - RMCNapalmUT
     - RMCNapalmHighCombustion
     - RMCBGel
-  - type: RMCFlushableSolution
-    solution: rmc_flamer_tank
-    flushTime: 1.5
-  - type: RefillableSolution
-    solution: rmc_flamer_tank
   - type: DetailedExaminableSolution
-    solution: rmc_flamer_tank
-  - type: NoMixingReagents
-  - type: SolutionStorageFillable
     solution: rmc_flamer_tank
   - type: InteractedBlacklist
     blacklist:
@@ -463,11 +455,6 @@
     solutions:
       rmc_flamer_tank:
         maxVol: 150
-
-- type: entity
-  parent: RMCAPCKitezhTankBase
-  id: RMCAPCKitezhTankEmpty
-  name: Kitezh empty fuel canister
 
 - type: entity
   parent: RMCAPCKitezhTankBase
@@ -533,3 +520,24 @@
   components:
   - type: Tag
     tags: []
+  - type: CartridgeAmmo
+    proto: RMCAPCBuyanProjectile
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/ammo/vehicles.rsi
+    layers:
+    - state: 5510_A1
+      map: ["enum.AmmoVisualLayers.Base"]
+
+- type: entity
+  parent: RMCProjectileM5510Brute
+  id: RMCAPCBuyanProjectile
+  name: M5510-A1 laser-guided rocket
+  categories: [HideSpawnMenu]
+  components:
+  - type: RMCBruteProjectile
+    maxDistance: 10
+    structureDamage: 1800
+    edgeLowerDamage: 600
+    edgeUpperDamage: 1050
+    livingDamage: 90
+    livingEdgeDamage: 50

@@ -96,6 +96,9 @@ public sealed partial class VehicleAmmoLoaderUiAmmoSlot
     [DataField]
     public bool IsReadySlot;
 
+    [DataField]
+    public VehicleKitezhFuel? KitezhFuel;
+
     public VehicleAmmoLoaderUiAmmoSlot()
     {
         Label = string.Empty;
@@ -108,7 +111,8 @@ public sealed partial class VehicleAmmoLoaderUiAmmoSlot
         int capacity,
         bool canLoad,
         bool canUnload,
-        bool isReadySlot)
+        bool isReadySlot,
+        VehicleKitezhFuel? kitezhFuel = null)
     {
         SlotIndex = slotIndex;
         Label = label;
@@ -117,6 +121,7 @@ public sealed partial class VehicleAmmoLoaderUiAmmoSlot
         CanLoad = canLoad;
         CanUnload = canUnload;
         IsReadySlot = isReadySlot;
+        KitezhFuel = kitezhFuel;
     }
 }
 
