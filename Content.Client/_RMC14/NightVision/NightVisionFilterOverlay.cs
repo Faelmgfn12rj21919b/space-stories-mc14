@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Vehicle;
 using System.Numerics;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.NightVision;
@@ -35,15 +36,17 @@ public sealed partial class NightVisionFilterOverlay : Overlay
     protected override void Draw(in OverlayDrawArgs args)
     {
         // Stories-GhostSpectate-Start
-        if (!_entity.TryGetComponent(_ghostSpectate.GetViewedEntity(_players.LocalEntity), out NightVisionComponent? nightVision) ||
-            nightVision.State == NightVisionState.Off)
+        var viewed = _ghostSpectate.GetViewedEntity(_players.LocalEntity);
+        var vineta = viewed is { } uid && _entity.HasComponent<VehicleVinetaUserComponent>(uid);
+        if (!vineta && (!_entity.TryGetComponent(viewed, out NightVisionComponent? nv) ||
+                        nv.State == NightVisionState.Off))
         // Stories-GhostSpectate-End
         {
             return;
         }
 
         var handle = args.WorldHandle;
-        if (nightVision.Green && ScreenTexture != null)
+        if (ScreenTexture != null && (vineta || (_entity.TryGetComponent(viewed, out NightVisionComponent? nightVision) && nightVision.Green)))
         {
             _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
 

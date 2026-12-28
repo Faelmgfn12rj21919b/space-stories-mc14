@@ -15,3 +15,5 @@ public sealed partial class VehicleHardpointActionComponent : Component
 }
 
 public sealed partial class VehicleHardpointSelectActionEvent : InstantActionEvent;
+
+public sealed partial class VehicleFlamerNozzleActionEvent : InstantActionEvent;

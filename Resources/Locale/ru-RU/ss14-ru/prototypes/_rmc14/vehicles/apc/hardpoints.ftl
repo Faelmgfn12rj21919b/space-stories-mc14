@@ -18,3 +18,21 @@ ent-VehicleAPCM56FPWPortGunRight = пулемет M56 FPW (правый борт
     .desc = { ent-VehicleAPCM56FPWPortGunBase.desc }
 ent-VehicleAPCM56FPWPortGunLeft = пулемет M56 FPW (левый борт)
     .desc = { ent-VehicleAPCM56FPWPortGunBase.desc }
+
+ent-RMCAPCVineta = ОЭК "Винета"
+    .desc = Оптико-электронный комплекс "Винета" предоставляет улучшенный обзор в сумерках, темноте или закрытых помещениях.
+ent-RMCAPCBuyan = ПУ "Буян"
+    .desc = Пусковая установка "Буян" использует ракеты с лазерным наведением для демонтажа стен.
+ent-RMCAPCKitezh = Фронтальный огнемёт "Китеж"
+    .desc = Штурмовой огнемёт со встроенной переключаемой насадкой.
+ent-RMCAPCBuyanRocket = ракета M5510-А1
+    .desc = Ракета с лазерным наведением для ПУ "Буян".
+ent-RMCAPCKitezhTankHigh = бак с высокогорючим напалмом
+    .desc = Топливный бак для огнемёта "Китеж".
+ent-RMCAPCKitezhTankBGel = бак с Б-гелем
+    .desc = Топливный бак для огнемёта "Китеж".
+ent-RMCAPCKitezhTankNapalm = бак с напалмом
+    .desc = Топливный бак для огнемёта "Китеж".
+
+ent-ActionVehicleFlamerNozzle = Переключить насадку огнемёта
+    .desc = Переключает обычный режим и поджигание одного тайла.

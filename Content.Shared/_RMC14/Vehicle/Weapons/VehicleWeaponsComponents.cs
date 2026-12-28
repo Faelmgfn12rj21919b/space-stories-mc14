@@ -36,6 +36,9 @@ public sealed partial class VehicleWeaponsOperatorComponent : Component
     public Dictionary<EntityUid, EntityUid> HardpointActions = new();
 
     [NonSerialized]
+    public EntityUid? NozzleAction;
+
+    [NonSerialized]
     public TimeSpan NextCooldownFeedbackAt = TimeSpan.Zero;
 }
 

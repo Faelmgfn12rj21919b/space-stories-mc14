@@ -12,10 +12,16 @@ public sealed partial class VehicleGunnerViewSystem : EntitySystem
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<VehicleVinetaUserComponent, GetEyePvsScaleEvent>(OnVinetaPvsScale);
         SubscribeLocalEvent<VehicleGunnerViewUserComponent, GetEyePvsScaleEvent>(OnGetEyePvsScale);
         SubscribeLocalEvent<VehicleGunnerViewUserComponent, AfterAutoHandleStateEvent>(OnHandleState);
         SubscribeLocalEvent<VehicleGunnerViewUserComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<VehicleGunnerViewUserComponent, ComponentShutdown>(OnShutdown);
+    }
+
+    private void OnVinetaPvsScale(Entity<VehicleVinetaUserComponent> ent, ref GetEyePvsScaleEvent args)
+    {
+        args.Scale += 0.4f;
     }
 
     private void OnGetEyePvsScale(Entity<VehicleGunnerViewUserComponent> ent, ref GetEyePvsScaleEvent args)

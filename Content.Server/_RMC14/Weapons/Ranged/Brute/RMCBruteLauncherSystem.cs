@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Vehicle;
 using System.Numerics;
 using Content.Server.Construction.Components;
 using Content.Server._RMC14.Damage;
@@ -78,6 +79,44 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
     [Dependency] private readonly ThrowingSystem _throwing = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
+    [Dependency] private readonly VehicleTopologySystem _topology = default!;
+    [Dependency] private readonly VehicleWeaponsSystem _vehicleWeapons = default!;
+    [Dependency] private readonly VehicleHardpointAmmoSystem _vehicleAmmo = default!;
+
+    // The handheld launcher retains its original behaviour. Mounted weapons validate the
+    // selected hardpoint and use the vehicle's exterior position for targeting.
+    private EntityUid? GetLockOrigin(Entity<RMCBruteLauncherComponent> launcher, EntityUid user)
+    {
+        if (!launcher.Comp.Mounted)
+            return user;
+
+        if (!_topology.TryGetVehicle(launcher.Owner, out var vehicle) ||
+            !_vehicleWeapons.TryGetSelectedWeaponForOperator(vehicle, user, out var selected) ||
+            selected != launcher.Owner ||
+            !TryComp(launcher, out HardpointIntegrityComponent? integrity) || integrity.Integrity <= 0 ||
+            !TryComp(user, out EyeComponent? eye) || eye.Target != vehicle)
+            return null;
+
+        return vehicle;
+    }
+
+    private bool MountedLockStationary(Entity<RMCBruteLauncherComponent> launcher, EntityUid origin)
+    {
+        if (!launcher.Comp.Mounted)
+            return true;
+        if (launcher.Comp.MountedLockOrigin is not { } start)
+            return false;
+        var current = _transform.GetMapCoordinates(origin);
+        return start.MapId == current.MapId &&
+               Vector2.DistanceSquared(start.Position, current.Position) <= LockMovementThreshold * LockMovementThreshold;
+    }
+
+    private void OnMountedMapInit(Entity<RMCBruteLauncherComponent> ent, ref MapInitEvent args)
+    {
+        if (ent.Comp.Mounted && TryComp(ent, out BallisticAmmoProviderComponent? ammo))
+            _gun.SetBallisticUnspawned((ent.Owner, ammo), 0);
+    }
+
     private sealed class BruteWaveState
     {
         public BruteWaveState(int structureDamage)
@@ -102,6 +141,7 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<RMCBruteLauncherComponent, MapInitEvent>(OnMountedMapInit, after: [typeof(SharedGunSystem)]);
         SubscribeLocalEvent<RMCBruteLauncherComponent, AttemptShootEvent>(OnAttemptShoot, before: [typeof(CMGunSystem)]);
         SubscribeLocalEvent<RMCBruteLauncherComponent, RMCBruteLockOnDoAfterEvent>(OnLockOnDoAfter);
         SubscribeLocalEvent<RMCBruteLauncherComponent, DoAfterAttemptEvent<RMCBruteLockOnDoAfterEvent>>(OnLockOnDoAfterAttempt);
@@ -139,6 +179,18 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
             return;
         }
 
+        var origin = GetLockOrigin(launcher, args.User);
+        if (origin == null)
+        {
+            args.Cancelled = true;
+            return;
+        }
+
+        if (launcher.Comp.Mounted &&
+            TryComp(launcher, out VehicleHardpointAmmoComponent? queue) &&
+            TryComp(launcher, out BallisticAmmoProviderComponent? ammo))
+            _vehicleAmmo.NormalizeAmmoQueue((launcher.Owner, queue), ammo);
+
         // Leave empty fire handling to the gun system so click feedback matches other guns.
         if (!HasAmmo(launcher.Owner))
             return;
@@ -151,7 +203,7 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
             return;
         }
 
-        if (!_skills.HasSkill(args.User, launcher.Comp.RequiredSkill, launcher.Comp.RequiredSkillLevel))
+        if (!launcher.Comp.Mounted && !_skills.HasSkill(args.User, launcher.Comp.RequiredSkill, launcher.Comp.RequiredSkillLevel))
         {
             args.Message = Loc.GetString(Unskilled, ("gun", launcher.Owner));
             return;
@@ -165,7 +217,7 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
             return;
         }
 
-        if (!TryValidateTarget(args.User, target, out var messageId))
+        if (!TryValidateTarget(origin.Value, target, out var messageId))
         {
             args.Message = Loc.GetString(messageId);
             return;
@@ -179,9 +231,11 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
         if (args.LockId != launcher.Comp.LockId)
             return;
 
+        var lockOrigin = GetLockOrigin(launcher, args.User);
+        var stationary = lockOrigin is { } source && MountedLockStationary(launcher, source);
         CleanupTargeting(launcher);
 
-        if (args.Handled || args.Cancelled)
+        if (args.Handled || args.Cancelled || !stationary)
         {
             if (!TerminatingOrDeleted(args.User))
                 _popup.PopupEntity(Loc.GetString(LockInterrupted), args.User, args.User, PopupType.SmallCaution);
@@ -206,17 +260,21 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
             return;
         }
 
+        var origin = GetLockOrigin(launcher, args.User);
+        if (origin == null)
+            return;
+
         var target = GetEntity(args.Target);
         if (TerminatingOrDeleted(target))
             return;
 
-        if (!TryValidateTarget(args.User, target, out var messageId))
+        if (!TryValidateTarget(origin.Value, target, out var messageId))
         {
             _popup.PopupEntity(Loc.GetString(messageId), args.User, args.User, PopupType.SmallCaution);
             return;
         }
 
-        if (!IsFacingLockCoordinates(args.User, args.Coordinates))
+        if (!IsFacingLockCoordinates(origin.Value, args.Coordinates))
         {
             if (!TerminatingOrDeleted(args.User))
                 _popup.PopupEntity(Loc.GetString(LockInterrupted), args.User, args.User, PopupType.SmallCaution);
@@ -242,11 +300,12 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
     private void OnLockOnDoAfterAttempt(Entity<RMCBruteLauncherComponent> launcher, ref DoAfterAttemptEvent<RMCBruteLockOnDoAfterEvent> args)
     {
         var target = GetEntity(args.Event.Target);
-        if (args.Event.LockId != launcher.Comp.LockId ||
+        var origin = GetLockOrigin(launcher, args.Event.User);
+        if (origin == null || !MountedLockStationary(launcher, origin.Value) || args.Event.LockId != launcher.Comp.LockId ||
             launcher.Comp.LockTarget != target ||
             TerminatingOrDeleted(target) ||
             !IsBruteTarget(target) ||
-            !IsFacingLockCoordinates(args.Event.User, args.Event.Coordinates) ||
+            !IsFacingLockCoordinates(origin.Value, args.Event.Coordinates) ||
             !IsWielded(launcher.Owner) ||
             !HasAmmo(launcher.Owner))
         {
@@ -269,9 +328,11 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
         // A monotonic id keeps stale do-afters from completing after a newer lock attempt started.
         var lockId = ++launcher.Comp.LockId;
         launcher.Comp.LockTarget = target;
+        if (launcher.Comp.Mounted && GetLockOrigin(launcher, user) is { } origin)
+            launcher.Comp.MountedLockOrigin = _transform.GetMapCoordinates(origin);
         Dirty(launcher);
 
-        _targeting.Target(launcher.Owner, user, target, (float) launcher.Comp.AimDelay.TotalSeconds, launcher.Comp.TargetedEffect, launcher.Comp.ShowDirection);
+        _targeting.Target(launcher.Owner, GetLockOrigin(launcher, user) ?? user, target, (float) launcher.Comp.AimDelay.TotalSeconds, launcher.Comp.TargetedEffect, launcher.Comp.ShowDirection);
         if (TryComp(target, out RMCTargetedComponent? targeted))
         {
             targeted.LockOnState = launcher.Comp.LockOnState;
@@ -290,11 +351,11 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
         var doAfter = new DoAfterArgs(EntityManager, user, launcher.Comp.AimDelay, ev, launcher.Owner, used: launcher.Owner)
         {
             BreakOnDamage = true,
-            BreakOnDropItem = true,
-            BreakOnHandChange = true,
+            BreakOnDropItem = !launcher.Comp.Mounted,
+            BreakOnHandChange = !launcher.Comp.Mounted,
             BreakOnMove = true,
             MovementThreshold = LockMovementThreshold,
-            NeedHand = true,
+            NeedHand = !launcher.Comp.Mounted,
             RequireCanInteract = false,
             RangeCheck = false,
             // Re-check ammo, wield state, target lifetime, and facing continuously while the guided lock is visible.
@@ -315,6 +376,7 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
             return;
 
         launcher.Comp.LockTarget = null;
+        launcher.Comp.MountedLockOrigin = null;
         Dirty(launcher);
 
         if (!TerminatingOrDeleted(target))

@@ -48,3 +48,17 @@
     temporary: false
     raiseOnUser: true
     itemIconStyle: BigItem
+
+- type: entity
+  id: ActionVehicleFlamerNozzle
+  name: Toggle flamethrower nozzle
+  description: Switch between normal flame and single-tile mode.
+  components:
+  - type: InstantAction
+    event: !type:VehicleFlamerNozzleActionEvent
+  - type: Action
+    raiseOnUser: true
+    icon:
+      sprite: _RMC14/Structures/Vehicles/hardpoints/apc.rsi
+      state: flame_cannon
+    itemIconStyle: BigAction

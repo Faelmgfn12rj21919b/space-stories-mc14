@@ -11,6 +11,12 @@ namespace Content.Shared._RMC14.Weapons.Ranged.Brute;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class RMCBruteLauncherComponent : Component
 {
+    [DataField]
+    public bool Mounted;
+
+    // Exterior position at the start of a mounted laser lock.
+    public MapCoordinates? MountedLockOrigin;
+
     [DataField, AutoNetworkedField]
     public TimeSpan AimDelay = TimeSpan.FromSeconds(4);
 

@@ -466,7 +466,14 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         if (delta.Length() > maxRange)
             toCoordinates = fromCoordinates.Offset(direction * range);
 
-        tiles = _line.DrawLine(fromCoordinates, toCoordinates, flamer.Comp.DelayPer, maxRange, out _, true, reagent.FireSpread);
+        var singleTile = TryComp(flamer, out VehicleFlamerNozzleComponent? nozzle) && nozzle.Enabled;
+        tiles = _line.DrawLine(fromCoordinates, toCoordinates, flamer.Comp.DelayPer, maxRange, out _, true, reagent.FireSpread && !singleTile);
+        if (singleTile && tiles.Count > 1)
+        {
+            var last = tiles[^1];
+            tiles.Clear();
+            tiles.Add(last);
+        }
         if (tiles.Count == 0)
         {
             tiles = null;
@@ -500,6 +507,29 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
     {
         solutionEnt = null;
         tankEnt = null;
+
+        // APC flamethrower can use all of its mounted tanks, skipping empty or missing slots.
+        if (TryComp(flamer, out VehicleFlamerTankSlotsComponent? kitezhSlots) &&
+            HasComp<VehicleFlamerNozzleComponent>(flamer))
+        {
+            for (var i = 0; i < kitezhSlots.MaxTanks; i++)
+            {
+                var slotId = i == 0 ? flamer.Comp.ContainerId : $"{flamer.Comp.ContainerId}_{i + 1}";
+                if (!_container.TryGetContainer(flamer, slotId, out var slot) ||
+                    !slot.ContainedEntities.TryFirstOrNull(out var candidate) ||
+                    !TryComp(candidate, out RMCFlamerTankComponent? candidateTank) ||
+                    !_solution.TryGetSolution(candidate.Value, candidateTank.SolutionId, out var candidateSolution, out _) ||
+                    !candidateSolution.Value.Comp.Solution.TryFirstOrNull(out var fuel) ||
+                    fuel.Value.Quantity < flamer.Comp.CostPer)
+                    continue;
+
+                tankEnt = (candidate.Value, candidateTank);
+                solutionEnt = candidateSolution;
+                return true;
+            }
+
+            return false;
+        }
 
         if (TryComp(flamer, out RMCFlamerTankComponent? tankComp))
         {

@@ -934,7 +934,11 @@ public sealed partial class VehicleAmmoLoaderSystem : EntitySystem
             return;
 
         if (box.Comp.Amount <= 0)
+        {
             _hands.TryDrop(user, box.Owner, Transform(loader.Owner).Coordinates, checkActionBlocker: false, doDropInteraction: false);
+            if (box.Comp.BulletType == "RMCAPCBuyanRocket")
+                QueueDel(box.Owner);
+        }
 
         _hardpointAmmo.TryLoadIntoSlot((ammoUid, hardpointAmmo), ammo, ammoSlot, transferAmount);
 

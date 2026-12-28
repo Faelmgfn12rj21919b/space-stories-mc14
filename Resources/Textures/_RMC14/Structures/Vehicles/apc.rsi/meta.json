@@ -170,6 +170,30 @@
     {
       "name": "damaged_frame",
       "directions": 4
+    },
+    {
+      "name": "EO_IR_system_0",
+      "directions": 4
+    },
+    {
+      "name": "EO_IR_system_1",
+      "directions": 4
+    },
+    {
+      "name": "AWLGML_0",
+      "directions": 4
+    },
+    {
+      "name": "AWLGML_1",
+      "directions": 4
+    },
+    {
+      "name": "frontalflamethrower_0",
+      "directions": 4
+    },
+    {
+      "name": "frontalflamethrower_1",
+      "directions": 4
     }
   ]
 }

@@ -43,6 +43,15 @@
     },
     {
       "name": "tires_wy"
+    },
+    {
+      "name": "Electro_optical_system"
+    },
+    {
+      "name": "missile_launcher"
+    },
+    {
+      "name": "flame_cannon"
     }
   ]
 }

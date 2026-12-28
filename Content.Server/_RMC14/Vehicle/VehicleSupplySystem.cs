@@ -415,6 +415,23 @@ public sealed partial class VehicleSupplySystem : EntitySystem
 
     private void TrySpawnVendedHardpointAmmo(EntityUid user, EntityUid hardpointItem)
     {
+        var prototype = MetaData(hardpointItem).EntityPrototype?.ID;
+        if (prototype == "RMCAPCBuyan")
+        {
+            SpawnNextToOrDrop("RMCAPCBuyanRocket", user);
+            SpawnNextToOrDrop("RMCAPCBuyanRocket", user);
+            return;
+        }
+
+        if (prototype == "RMCAPCKitezh")
+        {
+            SpawnNextToOrDrop("RMCAPCKitezhTankHigh", user);
+            SpawnNextToOrDrop("RMCAPCKitezhTankBGel", user);
+            SpawnNextToOrDrop("RMCAPCKitezhTankNapalm", user);
+            SpawnNextToOrDrop("RMCAPCKitezhTankNapalm", user);
+            return;
+        }
+
         if (!TryComp(hardpointItem, out VehicleHardpointAmmoComponent? _) ||
             !TryComp(hardpointItem, out RefillableByBulletBoxComponent? refillable) ||
             refillable.BulletType is not { } bulletType)

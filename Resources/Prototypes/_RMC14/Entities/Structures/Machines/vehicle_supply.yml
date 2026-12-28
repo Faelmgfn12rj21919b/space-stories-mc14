@@ -64,29 +64,71 @@
       vehicle: VehicleAPCTracked
       hardpoints:
       - RMCAPCDualCannon
+      - RMCAPCVineta
+      - RMCAPCBuyan
       - RMCAPCFrontCannon
+      - RMCAPCKitezh
       - RMCAPCCommsRelay
       - RMCAPCFlareLauncher
       - RMCAPCFreightStorage
       - RMCAPCWheel
+      hardpointCategories:
+      - key: apc-primary
+        label: Primary
+        sortOrder: 0
+        hardpointTypes:
+        - HardpointTypeTurret
+      - key: apc-secondary
+        label: Secondary
+        sortOrder: 1
+        hardpointTypes:
+        - HardpointTypeCannon
     - name: БТР (Медицинский)
       vehicle: VehicleAPCMed
       hardpoints:
       - RMCAPCDualCannon
+      - RMCAPCVineta
+      - RMCAPCBuyan
       - RMCAPCFrontCannon
+      - RMCAPCKitezh
       - RMCAPCCommsRelay
       - RMCAPCFlareLauncher
       - RMCAPCFreightStorage
       - RMCAPCWheel
+      hardpointCategories:
+      - key: apc-primary
+        label: Primary
+        sortOrder: 0
+        hardpointTypes:
+        - HardpointTypeTurret
+      - key: apc-secondary
+        label: Secondary
+        sortOrder: 1
+        hardpointTypes:
+        - HardpointTypeCannon
     - name: БТР (Командный)
       vehicle: VehicleAPCCommand
       hardpoints:
       - RMCAPCDualCannon
+      - RMCAPCVineta
+      - RMCAPCBuyan
       - RMCAPCFrontCannon
+      - RMCAPCKitezh
       - RMCAPCCommsRelay
       - RMCAPCFlareLauncher
       - RMCAPCFreightStorage
       - RMCAPCWheel
+      hardpointCategories:
+      - key: apc-primary
+        label: Primary
+        sortOrder: 0
+        hardpointTypes:
+        - HardpointTypeTurret
+      - key: apc-secondary
+        label: Secondary
+        sortOrder: 1
+        hardpointTypes:
+        - HardpointTypeCannon
     - name: Танк
       vehicle: VehicleTank
       hardpoints:

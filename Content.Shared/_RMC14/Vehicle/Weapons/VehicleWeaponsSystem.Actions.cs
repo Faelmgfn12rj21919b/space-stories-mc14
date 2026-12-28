@@ -11,6 +11,37 @@ namespace Content.Shared._RMC14.Vehicle;
 
 public sealed partial class VehicleWeaponsSystem
 {
+    private void OnFlamerNozzleAction(Entity<VehicleWeaponsOperatorComponent> ent, ref VehicleFlamerNozzleActionEvent args)
+    {
+        if (_net.IsClient || args.Handled || args.Performer != ent.Owner ||
+            !CanUseHardpointActions(ent.Owner) || ent.Comp.Vehicle is not { } vehicle ||
+            !TryGetSelectedWeaponForOperator(vehicle, ent.Owner, out var weapon) ||
+            !TryComp(weapon, out VehicleFlamerNozzleComponent? nozzle) ||
+            !TryComp(weapon, out HardpointIntegrityComponent? integrity) || integrity.Integrity <= 0)
+            return;
+
+        args.Handled = true;
+        nozzle.Enabled = !nozzle.Enabled;
+        Dirty(weapon, nozzle);
+        _actions.SetToggled(ent.Comp.NozzleAction, nozzle.Enabled);
+    }
+
+    private void UpdateNozzleAction(EntityUid user, VehicleWeaponsOperatorComponent op, EntityUid? selected)
+    {
+        if (selected is { } weapon && TryComp(weapon, out VehicleFlamerNozzleComponent? nozzle) &&
+            CanUseHardpointActions(user))
+        {
+            if (op.NozzleAction == null)
+                _actions.AddAction(user, ref op.NozzleAction, "ActionVehicleFlamerNozzle", container: weapon);
+            _actions.SetToggled(op.NozzleAction, nozzle.Enabled);
+            return;
+        }
+
+        if (op.NozzleAction is { } action)
+            RemoveAndDeleteHardpointAction(user, action);
+        op.NozzleAction = null;
+    }
+
     private void OnHardpointActionSelect(Entity<VehicleWeaponsOperatorComponent> ent, ref VehicleHardpointSelectActionEvent args)
     {
         if (_net.IsClient || args.Handled)
@@ -184,6 +215,8 @@ public sealed partial class VehicleWeaponsSystem
             ? weapon
             : null;
 
+        UpdateNozzleAction(user, operatorComp, selectedWeapon);
+
         foreach (var pair in operatorComp.HardpointActions)
         {
             _actions.SetEnabled(pair.Value, canUseHardpointActions);
@@ -207,6 +240,7 @@ public sealed partial class VehicleWeaponsSystem
         }
 
         operatorComp.HardpointActions.Clear();
+        UpdateNozzleAction(user, operatorComp, null);
     }
 
     private void RemoveAndDeleteHardpointAction(EntityUid user, EntityUid action)

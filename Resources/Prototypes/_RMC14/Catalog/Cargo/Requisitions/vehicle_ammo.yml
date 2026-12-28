@@ -55,3 +55,19 @@
       - cost: 1000
         unit: true
         crate: VehicleFlamerTankLZRN
+
+      - cost: 500
+        unit: true
+        crate: RMCAPCBuyanRocket
+
+      - cost: 500
+        unit: true
+        crate: RMCAPCKitezhTankHigh
+
+      - cost: 500
+        unit: true
+        crate: RMCAPCKitezhTankBGel
+
+      - cost: 250
+        unit: true
+        crate: RMCAPCKitezhTankNapalm

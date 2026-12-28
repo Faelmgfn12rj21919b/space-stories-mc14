@@ -284,3 +284,171 @@
     muzzleOffset: "0,0"
     angleOffset: -90
     useAimDirection: true
+
+- type: entity
+  parent: RMCAPCHardpointBase
+  id: RMCAPCVineta
+  name: Vineta electro-optical system
+  description: An electro-optical system providing the APC crew with enhanced night vision and visibility.
+  components:
+  - type: Sprite
+    state: Electro_optical_system
+  - type: HardpointItem
+    hardpointType: HardpointTypeTurret
+    vehicleFamily: HardpointVehicleFamilyAPC
+    slotType: HardpointSlotTypeTurret
+    damageMultiplier: 0.2
+    repairRate: 0.008
+  - type: HardpointIntegrity
+    maxIntegrity: 500
+  - type: VehicleVineta
+  - type: HardpointVisual
+    vehicleState: EO_IR_system_0
+    damagedVehicleState: EO_IR_system_1
+
+- type: entity
+  parent: RMCAPCHardpointBase
+  id: RMCAPCBuyan
+  name: Buyan missile launcher
+  description: A laser-guided breaching missile launcher designed to demolish walls.
+  components:
+  - type: Sprite
+    state: missile_launcher
+  - type: HardpointItem
+    hardpointType: HardpointTypeTurret
+    vehicleFamily: HardpointVehicleFamilyAPC
+    slotType: HardpointSlotTypeTurret
+    damageMultiplier: 0.2
+    repairRate: 0.008
+  - type: HardpointIntegrity
+    maxIntegrity: 500
+  - type: VehicleTurret
+  - type: GunUseGunOrigin
+  - type: GunIgnoreContainerOwnerCollision
+  - type: GunIgnorePrediction
+  - type: Gun
+    fireRate: 0.83
+    selectedMode: SemiAuto
+    availableModes: [SemiAuto]
+    soundGunshot: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_rocketlauncher.ogg
+    cameraRecoilScalar: 0
+  - type: BallisticAmmoProvider
+    proto: RMCAPCBuyanCartridge
+    capacity: 1
+    cycleable: false
+  - type: VehicleHardpointAmmo
+    magazineSize: 1
+    maxStoredMagazines: 2
+  - type: RefillableByBulletBox
+    bulletType: RMCAPCBuyanRocket
+  - type: GunIFF
+    enabled: true
+  - type: RMCBruteLauncher
+    mounted: true
+  - type: TargetingLaser
+    laserState: laser_beam_guided
+    laserAlpha: 0.5
+    gradualAlpha: true
+  - type: ShootAtFixedPoint
+    shootArcProj: false
+  - type: GunFireArc
+    arc: 90
+  - type: GunMuzzleOffset
+    offset: "0,-1.7"
+    useAimDirection: true
+  - type: HardpointVisual
+    vehicleState: AWLGML_0
+    damagedVehicleState: AWLGML_1
+
+- type: entity
+  parent: RMCAPCHardpointBase
+  id: RMCAPCKitezh
+  name: Kitezh frontal flamethrower
+  description: A frontal assault flamethrower with a selectable single-tile nozzle.
+  components:
+  - type: Sprite
+    state: flame_cannon
+  - type: HardpointItem
+    hardpointType: HardpointTypeCannon
+    vehicleFamily: HardpointVehicleFamilyAPC
+    slotType: HardpointSlotTypeCannon
+    damageMultiplier: 0.11
+    repairRate: 0.01
+  - type: HardpointIntegrity
+    maxIntegrity: 350
+  - type: VehicleTurret
+  - type: GunUseGunOrigin
+  - type: GunIgnoreContainerOwnerCollision
+  - type: Gun
+    fireRate: 0.286
+    selectedMode: SemiAuto
+    availableModes: [SemiAuto]
+    soundGunshot:
+      collection: RMCFlamerShoot
+    cameraRecoilScalar: 0
+  - type: VehicleFlamerTankSlots
+    maxTanks: 4
+    whitelist:
+      components: [RMCFlamerTank]
+  - type: RMCFlamerAmmoProvider
+  - type: VehicleFlamerNozzle
+  - type: GunFireArc
+    arc: 180
+  - type: GunMuzzleOffset
+    offset: "0.5,-1.7"
+    useAimDirection: true
+  - type: HardpointVisual
+    vehicleState: frontalflamethrower_0
+    damagedVehicleState: frontalflamethrower_1
+
+- type: entity
+  parent: BaseItem
+  id: RMCAPCBuyanRocket
+  name: M5510-A1 laser-guided rocket
+  description: A single breaching rocket for the Buyan launcher.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Explosives/m5510_brute.rsi
+    state: brute_rocket
+  - type: Item
+    size: Normal
+  - type: BulletBox
+    amount: 1
+    max: 1
+    bulletType: RMCAPCBuyanRocket
+    usedIn: Buyan
+  - type: Appearance
+
+- type: entity
+  parent: RMCTankFlamer
+  id: RMCAPCKitezhTankHigh
+  name: Kitezh high-combustion napalm tank
+  components:
+  - type: RMCFlamerTank
+    maxIntensity: 45
+  - type: SolutionContainerManager
+    solutions:
+      rmc_flamer_tank:
+        maxVol: 100
+        reagents:
+        - ReagentId: RMCNapalmHighCombustion
+          Quantity: 100
+
+- type: entity
+  parent: RMCTankFlamerBGel
+  id: RMCAPCKitezhTankBGel
+  name: Kitezh B-Gel tank
+
+- type: entity
+  parent: RMCTankFlamer
+  id: RMCAPCKitezhTankNapalm
+  name: Kitezh napalm tank
+
+- type: entity
+  parent: RMCRocketM5510Brute
+  id: RMCAPCBuyanCartridge
+  name: M5510-A1 laser-guided rocket
+  categories: [HideSpawnMenu]
+  components:
+  - type: Tag
+    tags: []
