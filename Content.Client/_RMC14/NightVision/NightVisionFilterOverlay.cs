@@ -37,7 +37,7 @@ public sealed partial class NightVisionFilterOverlay : Overlay
     {
         // Stories-GhostSpectate-Start
         var viewed = _ghostSpectate.GetViewedEntity(_players.LocalEntity);
-        var vineta = viewed is { } uid && _entity.HasComponent<VehicleVinetaUserComponent>(uid);
+        var vineta = viewed is { } uid && _entity.HasComponent<VehicleVinetaNightVisionComponent>(uid);
         if (!vineta && (!_entity.TryGetComponent(viewed, out NightVisionComponent? nv) ||
                         nv.State == NightVisionState.Off))
         // Stories-GhostSpectate-End

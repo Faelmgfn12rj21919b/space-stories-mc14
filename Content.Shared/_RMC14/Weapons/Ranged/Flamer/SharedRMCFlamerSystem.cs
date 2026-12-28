@@ -517,10 +517,12 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
                 var slotId = i == 0 ? flamer.Comp.ContainerId : $"{flamer.Comp.ContainerId}_{i + 1}";
                 if (!_container.TryGetContainer(flamer, slotId, out var slot) ||
                     !slot.ContainedEntities.TryFirstOrNull(out var candidate) ||
+                    !HasComp<VehicleKitezhTankComponent>(candidate) ||
                     !TryComp(candidate, out RMCFlamerTankComponent? candidateTank) ||
                     !_solution.TryGetSolution(candidate.Value, candidateTank.SolutionId, out var candidateSolution, out _) ||
                     !candidateSolution.Value.Comp.Solution.TryFirstOrNull(out var fuel) ||
-                    fuel.Value.Quantity < flamer.Comp.CostPer)
+                    fuel.Value.Quantity < flamer.Comp.CostPer ||
+                    fuel.Value.Reagent.Prototype.ToString() is not ("RMCNapalmUT" or "RMCNapalmHighCombustion" or "RMCBGel"))
                     continue;
 
                 tankEnt = (candidate.Value, candidateTank);

@@ -18,10 +18,10 @@ public sealed partial class NightVisionSystem : SharedNightVisionSystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<VehicleVinetaUserComponent, ComponentStartup>(OnVinetaStartup);
-        SubscribeLocalEvent<VehicleVinetaUserComponent, ComponentShutdown>(OnVinetaShutdown);
-        SubscribeLocalEvent<VehicleVinetaUserComponent, LocalPlayerAttachedEvent>(OnVinetaAttached);
-        SubscribeLocalEvent<VehicleVinetaUserComponent, LocalPlayerDetachedEvent>(OnVinetaDetached);
+        SubscribeLocalEvent<VehicleVinetaNightVisionComponent, ComponentStartup>(OnVinetaStartup);
+        SubscribeLocalEvent<VehicleVinetaNightVisionComponent, ComponentShutdown>(OnVinetaShutdown);
+        SubscribeLocalEvent<VehicleVinetaNightVisionComponent, LocalPlayerAttachedEvent>(OnVinetaAttached);
+        SubscribeLocalEvent<VehicleVinetaNightVisionComponent, LocalPlayerDetachedEvent>(OnVinetaDetached);
 
         SubscribeLocalEvent<NightVisionComponent, LocalPlayerAttachedEvent>(OnNightVisionAttached);
         SubscribeLocalEvent<NightVisionComponent, LocalPlayerDetachedEvent>(OnNightVisionDetached);
@@ -31,13 +31,13 @@ public sealed partial class NightVisionSystem : SharedNightVisionSystem
     }
 
     // Stories-GhostSpectate-Start
-    private void OnVinetaStartup(Entity<VehicleVinetaUserComponent> ent, ref ComponentStartup args)
+    private void OnVinetaStartup(Entity<VehicleVinetaNightVisionComponent> ent, ref ComponentStartup args)
     {
         if (ent.Owner == _ghostSpectate.GetViewedEntity(_player.LocalEntity))
             ApplyVineta();
     }
 
-    private void OnVinetaShutdown(Entity<VehicleVinetaUserComponent> ent, ref ComponentShutdown args)
+    private void OnVinetaShutdown(Entity<VehicleVinetaNightVisionComponent> ent, ref ComponentShutdown args)
     {
         if (ent.Owner != _ghostSpectate.GetViewedEntity(_player.LocalEntity))
             return;
@@ -48,19 +48,19 @@ public sealed partial class NightVisionSystem : SharedNightVisionSystem
             Off();
     }
 
-    private void OnVinetaAttached(Entity<VehicleVinetaUserComponent> ent, ref LocalPlayerAttachedEvent args)
+    private void OnVinetaAttached(Entity<VehicleVinetaNightVisionComponent> ent, ref LocalPlayerAttachedEvent args)
     {
         ApplyVineta();
     }
 
-    private void OnVinetaDetached(Entity<VehicleVinetaUserComponent> ent, ref LocalPlayerDetachedEvent args)
+    private void OnVinetaDetached(Entity<VehicleVinetaNightVisionComponent> ent, ref LocalPlayerDetachedEvent args)
     {
         Off();
     }
 
     private void OnViewedEntityChanged(ref ViewedEntityChangedEvent args)
     {
-        if (args.NewEntity is { } vinetaUser && HasComp<VehicleVinetaUserComponent>(vinetaUser))
+        if (args.NewEntity is { } vinetaUser && HasComp<VehicleVinetaNightVisionComponent>(vinetaUser))
             ApplyVineta();
         else if (args.NewEntity is { } newEnt && TryComp<NightVisionComponent>(newEnt, out var nv))
             NightVisionChanged((newEnt, nv));
@@ -86,7 +86,7 @@ public sealed partial class NightVisionSystem : SharedNightVisionSystem
         // Stories-GhostSpectate-End
             return;
 
-        if (HasComp<VehicleVinetaUserComponent>(ent.Owner))
+        if (HasComp<VehicleVinetaNightVisionComponent>(ent.Owner))
         {
             ApplyVineta();
             return;
@@ -131,7 +131,7 @@ public sealed partial class NightVisionSystem : SharedNightVisionSystem
         // Stories-GhostSpectate-End
             return;
 
-        if (HasComp<VehicleVinetaUserComponent>(ent.Owner))
+        if (HasComp<VehicleVinetaNightVisionComponent>(ent.Owner))
             return;
         Off();
     }

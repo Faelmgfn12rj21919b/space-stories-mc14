@@ -62,3 +62,21 @@
       sprite: _RMC14/Structures/Vehicles/hardpoints/apc.rsi
       state: flame_cannon
     itemIconStyle: BigAction
+
+- type: entity
+  id: ActionVehicleVinetaNightVision
+  name: Toggle Vineta night vision
+  description: Switch the optical system's night vision on or off.
+  components:
+  - type: InstantAction
+    event: !type:VehicleVinetaToggleActionEvent
+  - type: Action
+    raiseOnUser: true
+    icon:
+      sprite: _RMC14/Objects/Clothing/Eyes/Glasses/m42_scoutsight.rsi
+      state: icon
+    iconOn:
+      sprite: _RMC14/Objects/Clothing/Eyes/Glasses/m42_scoutsight.rsi
+      state: icon_on
+    useDelay: 0.25
+    itemIconStyle: BigAction

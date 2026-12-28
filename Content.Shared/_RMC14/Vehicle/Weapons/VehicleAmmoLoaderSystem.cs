@@ -13,6 +13,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Popups;
 using Content.Shared.UserInterface;
+using Content.Shared.Whitelist;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
@@ -35,6 +36,7 @@ public sealed partial class VehicleAmmoLoaderSystem : EntitySystem
     [Dependency] private VehicleTopologySystem _topology = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private VehicleSystem _vehicle = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
 
     private readonly Dictionary<EntityUid, Dictionary<EntityUid, EntityUid>> _activeAmmoBoxes = new();
     private readonly Dictionary<EntityUid, HashSet<EntityUid>> _openLoadersByUser = new();
@@ -369,6 +371,12 @@ public sealed partial class VehicleAmmoLoaderSystem : EntitySystem
         {
             if (!TryGetLoadableFlamerProvider(ent, args.Actor, args.SlotPath, out var flamerProvider))
                 return;
+
+            if (!IsCompatibleFlamerTank(activeBox, flamerProvider))
+            {
+                _popup.PopupClient(Loc.GetString("rmc-vehicle-ammo-loader-wrong-ammo"), ent, args.Actor);
+                return;
+            }
 
             if (!CanLoadFlamer(activeBox, flamerProvider, args.AmmoSlot))
             {
@@ -740,6 +748,7 @@ public sealed partial class VehicleAmmoLoaderSystem : EntitySystem
 
         BulletBoxComponent? heldBox = null;
         bool holdingFlamerTank = false;
+        EntityUid? heldFlamerTank = null;
         int heldAmmoAmount = 0;
         int heldAmmoMax = 0;
         EntProtoId? heldAmmoPrototype = null;
@@ -756,6 +765,7 @@ public sealed partial class VehicleAmmoLoaderSystem : EntitySystem
                      _solution.TryGetSolution(ammoUid, heldTankComp.SolutionId, out _, out var heldSol))
             {
                 holdingFlamerTank = true;
+                heldFlamerTank = ammoUid;
                 heldAmmoAmount = (int)(float)heldSol.Volume;
                 heldAmmoMax = (int)(float)heldSol.MaxVolume;
             }
@@ -822,7 +832,7 @@ public sealed partial class VehicleAmmoLoaderSystem : EntitySystem
                         overallMax = max;
                 }
 
-                var canLoad = holdingFlamerTank && insertedTank == null;
+                var canLoad = holdingFlamerTank && heldFlamerTank is { } heldTank && CanLoadFlamer(heldTank, provider, i);
                 var canUnload = insertedTank != null;
                 canLoadAny |= canLoad;
                 canUnloadAny |= canUnload;
@@ -1030,8 +1040,19 @@ public sealed partial class VehicleAmmoLoaderSystem : EntitySystem
         return false;
     }
 
+    private bool IsCompatibleFlamerTank(EntityUid tankUid, VehicleMountedFlamerProvider provider)
+    {
+        return !TryComp(provider.FlamerUid, out VehicleFlamerTankSlotsComponent? slots) ||
+               slots.Whitelist is not { } whitelist || _whitelist.IsValid(whitelist, tankUid);
+    }
+
     private bool CanLoadFlamer(EntityUid tankUid, VehicleMountedFlamerProvider provider, int ammoSlot)
     {
+        if (ammoSlot < 0 || ammoSlot > provider.ExtraSlots)
+            return false;
+        if (!IsCompatibleFlamerTank(tankUid, provider))
+            return false;
+
         return _itemSlots.GetItemOrNull(provider.FlamerUid, GetFlamerSlotId(provider, ammoSlot)) == null;
     }
 
@@ -1042,6 +1063,9 @@ public sealed partial class VehicleAmmoLoaderSystem : EntitySystem
         VehicleMountedFlamerProvider provider,
         int ammoSlot)
     {
+        if (!CanLoadFlamer(tankUid, provider, ammoSlot))
+            return;
+
         var slotId = GetFlamerSlotId(provider, ammoSlot);
         if (!_itemSlots.TryInsert(provider.FlamerUid, slotId, tankUid, null))
             return;

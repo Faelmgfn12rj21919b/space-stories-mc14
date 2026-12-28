@@ -389,7 +389,7 @@
   - type: VehicleFlamerTankSlots
     maxTanks: 4
     whitelist:
-      components: [RMCFlamerTank]
+      components: [VehicleKitezhTank]
   - type: RMCFlamerAmmoProvider
   - type: VehicleFlamerNozzle
   - type: GunFireArc
@@ -420,29 +420,110 @@
   - type: Appearance
 
 - type: entity
-  parent: RMCTankFlamer
+  parent: BaseItem
+  id: RMCAPCKitezhTankBase
+  abstract: true
+  components:
+  - type: Item
+    size: Normal
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/ammo/vehicles.rsi
+    layers:
+    - state: frontal_flamer_0
+      map: ["kitezhFuel"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.VehicleKitezhFuelVisuals.Fuel:
+        kitezhFuel:
+          Empty: { state: frontal_flamer_0 }
+          BGel: { state: frontal_flamer_1B }
+          HighCombustion: { state: frontal_flamer_1HF }
+          Napalm: { state: frontal_flamer_1N }
+  - type: VehicleKitezhTank
+  - type: RMCFlamerTank
+    reagentWhitelist:
+    - RMCNapalmUT
+    - RMCNapalmHighCombustion
+    - RMCBGel
+  - type: RMCFlushableSolution
+    solution: rmc_flamer_tank
+    flushTime: 1.5
+  - type: RefillableSolution
+    solution: rmc_flamer_tank
+  - type: DetailedExaminableSolution
+    solution: rmc_flamer_tank
+  - type: NoMixingReagents
+  - type: SolutionStorageFillable
+    solution: rmc_flamer_tank
+  - type: InteractedBlacklist
+    blacklist:
+      components: [Xeno]
+  - type: SolutionContainerManager
+    solutions:
+      rmc_flamer_tank:
+        maxVol: 150
+
+- type: entity
+  parent: RMCAPCKitezhTankBase
+  id: RMCAPCKitezhTankEmpty
+  name: Kitezh empty fuel canister
+
+- type: entity
+  parent: RMCAPCKitezhTankBase
   id: RMCAPCKitezhTankHigh
   name: Kitezh high-combustion napalm tank
   components:
   - type: RMCFlamerTank
     maxIntensity: 45
+  - type: Sprite
+    layers:
+    - state: frontal_flamer_1HF
+      map: ["kitezhFuel"]
   - type: SolutionContainerManager
     solutions:
       rmc_flamer_tank:
-        maxVol: 100
+        maxVol: 150
         reagents:
         - ReagentId: RMCNapalmHighCombustion
-          Quantity: 100
+          Quantity: 150
 
 - type: entity
-  parent: RMCTankFlamerBGel
+  parent: RMCAPCKitezhTankBase
   id: RMCAPCKitezhTankBGel
   name: Kitezh B-Gel tank
+  components:
+  - type: RMCFlamerTank
+    maxRange: 7
+    maxDuration: 50
+  - type: Sprite
+    layers:
+    - state: frontal_flamer_1B
+      map: ["kitezhFuel"]
+  - type: SolutionContainerManager
+    solutions:
+      rmc_flamer_tank:
+        maxVol: 150
+        reagents:
+        - ReagentId: RMCBGel
+          Quantity: 150
 
 - type: entity
-  parent: RMCTankFlamer
+  parent: RMCAPCKitezhTankBase
   id: RMCAPCKitezhTankNapalm
   name: Kitezh napalm tank
+  components:
+  - type: Sprite
+    layers:
+    - state: frontal_flamer_1N
+      map: ["kitezhFuel"]
+  - type: SolutionContainerManager
+    solutions:
+      rmc_flamer_tank:
+        maxVol: 150
+        reagents:
+        - ReagentId: RMCNapalmUT
+          Quantity: 150
 
 - type: entity
   parent: RMCRocketM5510Brute

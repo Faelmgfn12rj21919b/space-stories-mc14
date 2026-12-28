@@ -27,12 +27,18 @@ ent-RMCAPCKitezh = Фронтальный огнемёт "Китеж"
     .desc = Штурмовой огнемёт со встроенной переключаемой насадкой.
 ent-RMCAPCBuyanRocket = ракета M5510-А1
     .desc = Ракета с лазерным наведением для ПУ "Буян".
-ent-RMCAPCKitezhTankHigh = бак с высокогорючим напалмом
+ent-RMCAPCKitezhTankHigh = Канистра «Китеж» с высокогорючим напалмом
     .desc = Топливный бак для огнемёта "Китеж".
-ent-RMCAPCKitezhTankBGel = бак с Б-гелем
+ent-RMCAPCKitezhTankBGel = Канистра «Китеж» с Б-гелем
     .desc = Топливный бак для огнемёта "Китеж".
-ent-RMCAPCKitezhTankNapalm = бак с напалмом
+ent-RMCAPCKitezhTankNapalm = Канистра «Китеж» с напалмом
     .desc = Топливный бак для огнемёта "Китеж".
 
 ent-ActionVehicleFlamerNozzle = Переключить насадку огнемёта
     .desc = Переключает обычный режим и поджигание одного тайла.
+
+ent-RMCAPCKitezhTankEmpty = пустая канистра огнемёта «Китеж»
+    .desc = Специальная канистра вместимостью 150 единиц топлива.
+
+ent-ActionVehicleVinetaNightVision = Переключить ПНВ «Винета»
+    .desc = Включает или выключает ночное зрение оптико-электронного комплекса, не меняя дальность обзора.

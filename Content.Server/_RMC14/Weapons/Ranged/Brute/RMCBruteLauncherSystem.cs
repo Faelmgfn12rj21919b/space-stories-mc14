@@ -94,7 +94,7 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
             !_vehicleWeapons.TryGetSelectedWeaponForOperator(vehicle, user, out var selected) ||
             selected != launcher.Owner ||
             !TryComp(launcher, out HardpointIntegrityComponent? integrity) || integrity.Integrity <= 0 ||
-            !TryComp(user, out EyeComponent? eye) || eye.Target != vehicle)
+            (!TryComp(user, out VehicleViewToggleComponent? view) || !view.IsOutside))
             return null;
 
         return vehicle;
@@ -176,6 +176,7 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
         if (launcher.Comp.LockTarget != null)
         {
             args.Cancelled = true;
+            args.ResetCooldown = launcher.Comp.Mounted;
             return;
         }
 
@@ -223,6 +224,14 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
             return;
         }
 
+        if (launcher.Comp.Mounted && !IsFacingLockCoordinates(origin.Value, _transform.ToMapCoordinates(targetCoordinates)))
+        {
+            args.Message = Loc.GetString("rmc-gun-arc-blocked");
+            return;
+        }
+
+        // Repeated fire input during a mounted lock must not delay the automatic shot.
+        args.ResetCooldown = launcher.Comp.Mounted;
         StartLockOn(launcher, args.User, target, targetCoordinates);
     }
 
@@ -288,6 +297,8 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
 
         try
         {
+            if (launcher.Comp.Mounted)
+                _gun.ResetShotCounter(launcher.Owner, gun);
             _gun.AttemptShoot(args.User, launcher.Owner, gun, coordinates);
         }
         finally
@@ -348,7 +359,9 @@ public sealed class RMCBruteLauncherSystem : EntitySystem
 
         var lockedCoordinates = _transform.ToMapCoordinates(targetCoordinates);
         var ev = new RMCBruteLockOnDoAfterEvent(lockId, GetNetEntity(target), lockedCoordinates);
-        var doAfter = new DoAfterArgs(EntityManager, user, launcher.Comp.AimDelay, ev, launcher.Owner, used: launcher.Owner)
+        // The mounted launcher is on the exterior map, not within the operator's reach.
+        // Its availability is checked through GetLockOrigin on every attempt instead.
+        var doAfter = new DoAfterArgs(EntityManager, user, launcher.Comp.AimDelay, ev, launcher.Owner, used: launcher.Comp.Mounted ? null : launcher.Owner)
         {
             BreakOnDamage = true,
             BreakOnDropItem = !launcher.Comp.Mounted,

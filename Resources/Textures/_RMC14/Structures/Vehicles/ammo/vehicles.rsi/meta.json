@@ -71,10 +71,22 @@
       "name": "ltaa_e"
     },
     {
-    "name": "quad_rocket"
+      "name": "quad_rocket"
     },
     {
-    "name": "quad_rocket_e"
+      "name": "quad_rocket_e"
+    },
+    {
+      "name": "frontal_flamer_0"
+    },
+    {
+      "name": "frontal_flamer_1B"
+    },
+    {
+      "name": "frontal_flamer_1HF"
+    },
+    {
+      "name": "frontal_flamer_1N"
     }
   ]
 }
